@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>THE ULTIMATE QUIZ · 6.º</title>
+<style>
+:root{--bg:#090d18;--panel:#111a2b;--panel2:#17243a;--ink:#f4f7ff;--muted:#9eabc2;--cyan:#59e1e8;--pink:#ff5da2;--lime:#c8f36a;--line:#2b3a54}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1c3150 0,transparent 38%),radial-gradient(ellipse at 95% 85%,#321d46 0,transparent 32%),var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;min-height:100vh}
+button,select{font:inherit}button{cursor:pointer;border:0}
+.wrap{max-width:1120px;margin:auto;padding:24px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}
+.brand{font-size:.78rem;letter-spacing:.22em;color:var(--cyan);font-weight:900}.tag{border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--muted);font-size:.8rem}
+.hero{padding:30px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(125deg,#14243b,#101728 62%,#21172e);box-shadow:0 20px 70px #0005;margin-bottom:20px}
+.kicker{color:var(--pink);font-weight:900;letter-spacing:.18em;font-size:.75rem}
+h1{font-size:clamp(2rem,6vw,4.4rem);line-height:.98;letter-spacing:-.055em;margin:10px 0 12px}h1 span{color:var(--cyan)}.sub{color:var(--muted);max-width:650px}
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:22px}
+select{background:#0b1423;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:11px 14px}
+.btn{padding:12px 18px;border-radius:12px;font-weight:850;background:var(--cyan);color:#07131c;transition:.15s}.btn:hover{transform:translateY(-1px);filter:brightness(1.08)}.btn.secondary{background:#24334c;color:var(--ink);border:1px solid var(--line)}.btn.pink{background:var(--pink);color:#210817}.btn:disabled{opacity:.45;cursor:default}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:start}
+.card{background:linear-gradient(160deg,#142037,#101827);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:0 16px 45px #0003}
+.qmeta{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--muted);font-size:.86rem}
+.category{color:var(--cyan);font-weight:850;letter-spacing:.08em;text-transform:uppercase;font-size:.72rem}
+.progress{height:7px;background:#26344b;border-radius:99px;overflow:hidden;margin:16px 0 25px}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--pink));transition:width .25s}
+.question{font-size:clamp(1.35rem,3vw,2rem);line-height:1.2;font-weight:850;letter-spacing:-.025em;margin:0 0 22px}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.option{background:#1a2941;border:1px solid #30435f;border-radius:15px;color:var(--ink);padding:16px;text-align:left;min-height:76px;display:flex;gap:12px;align-items:center;font-weight:650;transition:.15s}
+.option:hover:not(:disabled){border-color:var(--cyan);background:#203550;transform:translateY(-2px)}
+.option .letter{width:30px;height:30px;flex:0 0 30px;border-radius:9px;display:grid;place-items:center;background:#2b3d58;color:var(--cyan);font-weight:950}
+.option.selected{outline:2px solid var(--cyan);background:#173747}.option.correct{border-color:var(--lime);background:#243b31}.option.wrong{border-color:var(--pink);background:#422438}.option:disabled{cursor:default}
+.feedback{margin-top:16px;padding:14px 16px;border-radius:13px;background:#0b1423;border:1px solid var(--line);color:var(--muted);display:none}.feedback.show{display:block}.feedback strong{color:var(--lime)}
+.actions{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+.timer{display:flex;align-items:center;gap:14px;margin:0 0 20px}.time{font-size:1.8rem;font-weight:900;font-variant-numeric:tabular-nums;color:var(--lime)}.time.low{color:var(--pink)}
+.side h3{margin:0 0 14px;font-size:1rem}.scorelist{display:grid;gap:9px}.team{display:flex;justify-content:space-between;align-items:center;padding:11px 12px;border:1px solid var(--line);background:#0d1727;border-radius:12px}.team.active{border-color:var(--cyan);background:#143041}.team small{color:var(--muted)}.score{font-size:1.2rem;font-weight:900;color:var(--lime);font-variant-numeric:tabular-nums}
+.side-note{font-size:.82rem;color:var(--muted);margin-top:16px}
+.hidden{display:none!important}.finish{text-align:center;padding:38px 20px}.finish h2{font-size:2.6rem;margin:5px}.podium{display:grid;gap:10px;max-width:560px;margin:25px auto;text-align:left}
+.footer{color:#71819b;font-size:.78rem;text-align:center;padding:22px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}.side{order:2}.options{grid-template-columns:1fr}.hero{padding:23px}.wrap{padding:14px}.card{padding:18px}}
+@media print{body{background:white;color:black}.hero,.side,.actions,.toolbar{display:none}.card{box-shadow:none;background:white;color:black}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="brand">★ AULA MODE · GAME NIGHT ENERGY</div><div class="tag">6.º PRIMARIA · <span id="totalTag">36</span> PREGUNTAS</div></div>
+  <section class="hero">
+    <div class="kicker">EL RETO DEFINITIVO</div>
+    <h1>THE ULTIMATE <span>QUIZ.</span></h1>
+    <div class="sub">Cultura pop, ciencia, deporte, geografía, lógica y curiosidades. De uno a seis equipos. Una clasificación. Que gane el mejor.</div>
+    <div class="toolbar">
+      <label for="numTeams">Número de equipos:</label>
+      <select id="numTeams"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option selected>6</option></select>
+      <label for="teamSelect">Responde el equipo:</label>
+      <select id="teamSelect"></select>
+      <button class="btn secondary" id="startBtn">Empezar / reiniciar</button>
+    </div>
+  </section>
+  <div class="layout" id="game">
+    <main class="card">
+      <div class="qmeta"><span id="counter">PREGUNTA 1 / 40</span><span class="category" id="category">CULTURA POP</span></div>
+      <div class="progress"><div class="bar" id="bar"></div></div>
+      <h2 class="question" id="question"></h2>
+      <div class="timer"><button class="btn pink" id="timerBtn">⏱ Iniciar 30 s</button><span class="time" id="time" role="timer">30</span></div>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+      <div class="actions"><button class="btn secondary" id="skipBtn">Pasar pregunta</button><button class="btn" id="nextBtn" disabled>Siguiente →</button></div>
+    </main>
+    <aside class="card side">
+      <h3>CLASIFICACIÓN</h3>
+      <div class="scorelist" id="scores"></div>
+      <p class="side-note">Cada acierto suma 1 punto al equipo seleccionado. El turno pasa solo al siguiente equipo; si hace falta, se puede cambiar en el selector.</p>
+    </aside>
+  </div>
+  <section class="card finish hidden" id="finish">
+    <div class="kicker">FIN DEL JUEGO</div><h2>¡GAME OVER!</h2><p class="sub" style="margin:auto">Esta es la clasificación final del Ultimate Quiz.</p>
+    <div class="podium" id="finalScores"></div>
+    <button class="btn" id="againBtn">Volver a jugar</button>
+  </section>
+  <div class="footer">THE ULTIMATE QUIZ · Una respuesta por pregunta · Debate permitido, Google no 😉</div>
+</div>
+<script>
+const bank = [
+{c:"Videojuegos",q:"En Minecraft, ¿qué criatura verde se acerca en silencio y explota?",o:["Esqueleto","Enderman","Creeper","Aldeano"],a:2,e:"El creeper se acerca sin hacer ruido y explota cuando está junto al jugador."},
+{c:"Ciencia",q:"¿Cuál es el planeta más grande del sistema solar?",o:["Saturno","Neptuno","Urano","Júpiter"],a:3,e:"Júpiter es el planeta de mayor tamaño del sistema solar."},
+{c:"Música",q:"¿A qué familia de instrumentos pertenece el violín?",o:["Percusión","Cuerda","Viento madera","Viento metal"],a:1,e:"El violín es un instrumento de cuerda frotada: suena al pasar el arco por las cuerdas."},
+{c:"Ciencia",q:"¿Cuántos corazones tiene un pulpo?",o:["Uno","Dos","Tres","Cuatro"],a:2,e:"Tiene tres: dos bombean sangre hacia las branquias y uno al resto del cuerpo."},
+{c:"Cine y libros",q:"En Harry Potter, ¿cómo se llama el banco de los magos?",o:["Hogsmeade","Gringotts","Azkaban","Hogwarts"],a:1,e:"Gringotts es el banco del mundo mágico y está gestionado por duendes."},
+{c:"Naturaleza",q:"¿Cuál es el único mamífero capaz de volar de forma activa y sostenida?",o:["La ardilla voladora","El murciélago","El delfín","El canguro"],a:1,e:"El murciélago vuela batiendo sus alas. La ardilla voladora, aunque se llame así, solo planea."},
+{c:"Geografía",q:"¿Cuál de estos países NO está en América del Sur?",o:["Perú","Chile","Colombia","México"],a:3,e:"México está en América del Norte."},
+{c:"Naturaleza",q:"Los tiburones son mamíferos.",o:["Verdadero","Falso"],a:1,e:"Son peces cartilaginosos, no mamíferos."},
+{c:"Videojuegos",q:"¿Cómo se llama el hermano de Mario?",o:["Wario","Toad","Luigi","Yoshi"],a:2,e:"Luigi es el hermano de Mario y suele vestir de verde."},
+{c:"Ciencia",q:"¿Qué elemento químico tiene el símbolo Au?",o:["Plata","Oro","Aluminio","Cobre"],a:1,e:"Au procede del nombre latino del oro: aurum."},
+{c:"Geografía",q:"¿En qué país se encuentra la ciudad de Kioto?",o:["China","Corea del Sur","Japón","Tailandia"],a:2,e:"Kioto es una ciudad japonesa que fue capital imperial."},
+{c:"Matemáticas",q:"¿Cuántos lados tiene un dodecágono?",o:["10","12","14","8"],a:1,e:"El prefijo «dodeca-» indica doce."},
+{c:"Cine",q:"¿Qué película de Pixar tiene como protagonistas a una familia de superhéroes?",o:["Cars","Los Increíbles","Coco","Ratatouille"],a:1,e:"Los Increíbles cuenta las aventuras de la familia Parr."},
+{c:"Lógica y cálculo",q:"Un tren viaja a 60 km/h durante 2 horas y media. ¿Qué distancia recorre?",o:["120 km","150 km","180 km","90 km"],a:1,e:"60 × 2,5 = 150 kilómetros."},
+{c:"Ciencia",q:"¿Qué instrumento mide la presión atmosférica?",o:["Termómetro","Anemómetro","Barómetro","Higrómetro"],a:2,e:"El barómetro mide la presión atmosférica."},
+{c:"Historia",q:"¿Quién fue el primer ser humano en viajar al espacio?",o:["Neil Armstrong","Yuri Gagarin","Buzz Aldrin","John Glenn"],a:1,e:"Yuri Gagarin realizó el primer vuelo espacial humano en 1961."},
+{c:"Geografía",q:"¿Qué país tiene forma de bota en los mapas?",o:["Grecia","Portugal","Italia","Croacia"],a:2,e:"La península italiana recuerda a la forma de una bota."},
+{c:"Inglés",q:"Si alguien te dice en inglés «It's raining cats and dogs», ¿qué quiere decir?",o:["Que está lloviendo muchísimo","Que hay muchos animales en la calle","Que va a salir el sol","Que se han escapado sus mascotas"],a:0,e:"Es una expresión inglesa que significa que llueve muchísimo, como «llover a cántaros»."},
+{c:"Música",q:"¿Qué grupo de rock tiene como logotipo una boca roja con la lengua fuera?",o:["The Beatles","U2","The Rolling Stones","AC/DC"],a:2,e:"Es el logotipo de los Rolling Stones, el grupo de Mick Jagger. Se creó a principios de los años 70."},
+{c:"Matemáticas",q:"¿Qué número romano representa el 49?",o:["IL","XXXXIX","XLIX","LIX"],a:2,e:"XL representa 40 e IX representa 9; juntos forman 49."},
+{c:"Deporte",q:"¿Cuántos jugadores de un equipo de fútbol hay en el campo al comenzar un partido?",o:["9","10","11","12"],a:2,e:"Cada equipo empieza con once jugadores en el terreno de juego."},
+{c:"Ciencia",q:"¿Qué gas absorben principalmente las plantas durante la fotosíntesis?",o:["Oxígeno","Dióxido de carbono","Nitrógeno","Helio"],a:1,e:"Las plantas utilizan dióxido de carbono, agua y energía luminosa para producir materia orgánica."},
+{c:"Cine",q:"En la película «Del revés» (Inside Out), ¿de qué color es el personaje de Tristeza?",o:["Amarillo","Verde","Rojo","Azul"],a:3,e:"Tristeza es azul. Asco es verde e Ira es rojo."},
+{c:"Geografía",q:"¿Cuál es el océano más grande de la Tierra?",o:["Atlántico","Índico","Ártico","Pacífico"],a:3,e:"El océano Pacífico es el más extenso."},
+{c:"Ciencia",q:"¿Qué parte de la célula contiene la mayor parte del material genético en las células humanas?",o:["Membrana","Núcleo","Citoplasma","Pared celular"],a:1,e:"El núcleo contiene la mayor parte del ADN de las células humanas."},
+{c:"Música",q:"¿Qué grupo británico publicó la canción «Bohemian Rhapsody»?",o:["The Beatles","Queen","Coldplay","The Rolling Stones"],a:1,e:"Queen publicó la canción en 1975."},
+{c:"Deporte",q:"¿En qué deporte se utiliza un volante o pluma?",o:["Tenis de mesa","Bádminton","Squash","Voleibol"],a:1,e:"En bádminton se golpea un volante con una raqueta."},
+{c:"Animales",q:"¿Qué animal tiene las huellas dactilares tan parecidas a las humanas que pueden confundirse a simple vista?",o:["Koala","Panda","Canguro","Mapache"],a:0,e:"Los koalas tienen huellas dactilares muy similares a las humanas."},
+{c:"Tecnología",q:"¿Qué significan las siglas GPS?",o:["Global Positioning System","General Path Signal","Geographic Personal Satellite","Global Power Sensor"],a:0,e:"GPS significa Global Positioning System, o Sistema de Posicionamiento Global."},
+{c:"Matemáticas",q:"¿Cuánto es el 15 % de 200?",o:["15","20","30","35"],a:2,e:"El 10 % de 200 es 20 y el 5 % es 10; en total, 30."},
+{c:"Literatura",q:"¿Quién escribió «Charlie y la fábrica de chocolate»?",o:["J. K. Rowling","Roald Dahl","Michael Ende","J. R. R. Tolkien"],a:1,e:"La novela fue escrita por Roald Dahl."},
+{c:"Ciencia",q:"¿Qué fuerza hace que los objetos caigan hacia el suelo?",o:["Magnetismo","Electricidad","Gravedad","Fricción"],a:2,e:"La gravedad de la Tierra atrae los objetos hacia ella; por eso caen al suelo."},
+{c:"Geografía",q:"¿Cuál es la capital de Australia?",o:["Sídney","Melbourne","Canberra","Perth"],a:2,e:"La capital de Australia es Canberra, no Sídney ni Melbourne."},
+{c:"Cultura pop",q:"En el universo Pokémon, ¿qué tipo es especialmente eficaz contra los Pokémon de tipo Agua?",o:["Fuego","Eléctrico","Roca","Hielo"],a:1,e:"Los movimientos de tipo Eléctrico son supereficaces contra el tipo Agua."},
+{c:"Historia",q:"¿En qué año llegó el ser humano por primera vez a la Luna?",o:["1959","1965","1969","1972"],a:2,e:"La misión Apolo 11 llegó a la Luna en 1969."},
+{c:"Ciencia",q:"¿Cuál de estos materiales es un buen conductor de la electricidad?",o:["Cobre","Goma","Madera seca","Plástico"],a:0,e:"El cobre es un metal y conduce muy bien la electricidad."},
+{c:"Deporte",q:"¿Cada cuántos años se celebran normalmente los Juegos Olímpicos de verano?",o:["Cada 2 años","Cada 3 años","Cada 4 años","Cada 5 años"],a:2,e:"Los Juegos Olímpicos de verano se celebran normalmente cada cuatro años."},
+{c:"Lógica",q:"En una carrera adelantas a la persona que va segunda. ¿En qué posición te colocas?",o:["Primera","Segunda","Tercera","Depende de la velocidad"],a:1,e:"Al adelantar a quien va segundo, ocupas su puesto: el segundo."},
+{c:"Ciencia",q:"¿Cuál de estos animales es un invertebrado?",o:["Rana","Pulpo","Lagartija","Águila"],a:1,e:"El pulpo no tiene columna vertebral; es un molusco."},
+{c:"Geografía",q:"¿Qué línea imaginaria divide la Tierra en hemisferio norte y hemisferio sur?",o:["Meridiano de Greenwich","Trópico de Cáncer","Ecuador","Círculo polar ártico"],a:2,e:"El ecuador es la línea de latitud 0° que divide ambos hemisferios."}
+];
+let questions=[], index=0, selected=null, locked=false, scores=[], answered=0, teams=6, total=36;
+const $=id=>document.getElementById(id);
+const TIME=30;
+let timerId=null, audio=null;
+function stopTimer(){clearInterval(timerId);timerId=null;$("timerBtn").textContent="⏱ Iniciar 30 s";}
+function resetTimer(){stopTimer();$("time").textContent=TIME;$("time").classList.remove("low");}
+function beep(){
+ if(!audio)return;
+ const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
+ o.type="square";o.frequency.value=880;g.gain.setValueAtTime(.25,t);g.gain.setValueAtTime(.25,t+.9);g.gain.linearRampToValueAtTime(0,t+1);
+ o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+1);
+}
+function toggleTimer(){
+ if(timerId){resetTimer();return}
+ resetTimer();
+ // El audio se activa con el clic: los navegadores bloquean el sonido sin interacción.
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(AC){audio=audio||new AC();audio.resume();}
+ const end=Date.now()+TIME*1000;
+ $("timerBtn").textContent="Parar tiempo";
+ timerId=setInterval(()=>{
+  const left=Math.max(0,Math.ceil((end-Date.now())/1000));
+  $("time").textContent=left;$("time").classList.toggle("low",left<=5);
+  if(left===0){stopTimer();$("time").textContent="¡Tiempo!";beep();}
+ },100);
+}
+function renderScores(){ $("scores").innerHTML=scores.map((s,i)=>`<div class="team ${Number($("teamSelect").value)===i?"active":""}"><span>Equipo ${i+1} <small>${s===1?"punto":"puntos"}</small></span><b class="score">${s}</b></div>`).join("");}
+function render(){
+ if(index>=total){finish();return}
+ const q=questions[index];selected=null;locked=false;
+ resetTimer();$("timerBtn").disabled=false;$("teamSelect").value=index%teams;
+ $("counter").textContent=`PREGUNTA ${index+1} / ${total}`;
+ $("category").textContent=q.c;$("question").textContent=q.q;
+ $("bar").style.width=`${index/total*100}%`;
+ $("feedback").className="feedback";$("feedback").textContent="";
+ $("nextBtn").disabled=true;$("nextBtn").textContent=index===total-1?"Ver clasificación →":"Siguiente →";
+ $("options").innerHTML=q.o.map((v,i)=>`<button class="option" data-i="${i}"><span class="letter">${String.fromCharCode(65+i)}</span><span>${v}</span></button>`).join("");
+ document.querySelectorAll(".option").forEach(b=>b.addEventListener("click",()=>choose(Number(b.dataset.i))));
+ renderScores();
+}
+function choose(i){
+ if(locked)return;locked=true;selected=i;answered++;stopTimer();$("timerBtn").disabled=true;
+ const q=questions[index],correct=i===q.a,team=Number($("teamSelect").value);
+ document.querySelectorAll(".option").forEach((b,j)=>{b.disabled=true;if(j===q.a)b.classList.add("correct");if(j===i&&!correct)b.classList.add("wrong");});
+ if(correct)scores[team]++;
+ $("feedback").innerHTML=`<strong>${correct?"¡PUNTO PARA EL EQUIPO "+(team+1):"NO HAY PUNTO ESTA VEZ"}</strong><br>${q.e}`;
+ $("feedback").classList.add("show");$("nextBtn").disabled=false;renderScores();
+}
+function next(){if(!locked)return;index++;render();}
+function finish(){
+ resetTimer();
+ $("game").classList.add("hidden");$("finish").classList.remove("hidden");
+ $("bar").style.width="100%";
+ const sorted=scores.map((s,i)=>({s,i})).sort((a,b)=>b.s-a.s);
+ $("finalScores").innerHTML=sorted.map((x,pos)=>`<div class="team"><span>${["🥇","🥈","🥉"][pos]||"★"} Equipo ${x.i+1}</span><b class="score">${x.s} pts</b></div>`).join("");
+}
+function shuffle(list){
+ const a=[...list];
+ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+ return a;
+}
+function shuffleOptions(q){
+ if(q.o.length===2)return q; // Verdadero / Falso conserva su orden
+ const o=shuffle(q.o);
+ return {...q,o,a:o.indexOf(q.o[q.a])};
+}
+function reset(){
+ questions=shuffle(bank).map(shuffleOptions);
+ teams=Number($("numTeams").value);total=Math.floor(questions.length/teams)*teams;
+ $("totalTag").textContent=total;
+ $("teamSelect").innerHTML=Array.from({length:teams},(_,i)=>`<option value="${i}">Equipo ${i+1}</option>`).join("");
+ index=0;selected=null;locked=false;scores=Array(teams).fill(0);answered=0;$("finish").classList.add("hidden");$("game").classList.remove("hidden");render();}
+$("nextBtn").addEventListener("click",next);
+$("skipBtn").addEventListener("click",()=>{if(!locked){locked=true;stopTimer();$("timerBtn").disabled=true;$("feedback").innerHTML="<strong>Pregunta pasada.</strong><br>La respuesta correcta era: "+questions[index].o[questions[index].a]+". "+questions[index].e;$("feedback").classList.add("show");document.querySelectorAll(".option").forEach((b,j)=>{b.disabled=true;if(j===questions[index].a)b.classList.add("correct")});$("nextBtn").disabled=false;}});
+$("timerBtn").addEventListener("click",toggleTimer);
+$("numTeams").addEventListener("change",()=>{
+ if((index>0||locked)&&!confirm("Cambiar el número de equipos reinicia la partida. ¿Continuar?")){$("numTeams").value=teams;return}
+ reset();
+});
+$("teamSelect").addEventListener("change",renderScores);
+$("startBtn").addEventListener("click",reset);$("againBtn").addEventListener("click",reset);
+reset();
+</script>
+</body>
+</html>
