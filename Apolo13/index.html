@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apolo 13: traedlos a casa</title>
+<style>
+:root{
+  --metal:#c5cabb; --metal2:#dfe2d6; --metal3:#959d8d; --ink:#1d2622; --ink2:#46524b;
+  --pant:#0f1c1b; --pant2:#1a2d2b; --fos:#c9f2d6; --ambar:#ffc04d; --rojo:#c5321f; --verde:#1c7446;
+  --dir:#a63a1c; --ing:#1d5c8f; --nav:#5a3f8c; --com:#1c6b4c;
+  --rot:"Bahnschrift","DIN Alternate","Roboto Condensed","Arial Narrow",Arial,sans-serif;
+  --txt:"Atkinson Hyperlegible","Segoe UI","Noto Sans",Verdana,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--metal);color:var(--ink);font:18px/1.55 var(--txt);min-height:100vh}
+h1,h2,h3{font-family:var(--rot);line-height:1.12;margin:0 0 .5em;text-wrap:balance}
+h1{font-size:clamp(40px,7vw,76px);letter-spacing:-.01em}
+h2{font-size:32px} h3{font-size:22px}
+p{margin:0 0 1em;max-width:66ch}
+button,input,select{font:inherit}
+button{font-family:var(--rot);font-size:19px;font-weight:700;cursor:pointer;padding:11px 20px;border-radius:6px;
+  border:2px solid var(--ink);background:var(--metal2);color:var(--ink);box-shadow:0 3px 0 var(--ink)}
+button:hover{background:#fff}
+button:active{transform:translateY(3px);box-shadow:none}
+button.ok{background:var(--ambar)} button.ok:hover{background:#ffd27d}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:4px solid #0b62d6;outline-offset:3px}
+input[type=text],select{border:2px solid var(--ink);border-radius:6px;padding:10px 12px;background:#fff;color:var(--ink);max-width:100%}
+h2:focus{outline:none}
+.oculto{display:none!important}
+.fila{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+
+header{background:var(--ink);color:#fff;padding:10px 22px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center}
+header .marca{font:700 24px var(--rot);margin-right:auto}
+.dato{display:flex;align-items:center;gap:10px;font-size:16px}
+#reloj{font:700 30px var(--rot);font-variant-numeric:tabular-nums;color:var(--ambar)}
+.barra{width:120px;height:14px;background:#46524b;border-radius:3px;overflow:hidden}
+.barra i{display:block;height:100%;background:#7fdca0;transition:width .5s}
+header button{font-size:16px;padding:6px 12px;box-shadow:none;border-color:#fff;background:transparent;color:#fff}
+header button:hover{background:#46524b}
+
+main{max-width:1200px;margin:0 auto;padding:24px 22px 40px}
+.luces{display:flex;gap:6px;margin:0 0 22px;padding:0;list-style:none}
+.luces li{flex:1;height:44px;display:grid;place-items:center;font:700 20px var(--rot);border-radius:5px;
+  background:#aab1a2;color:var(--ink);border:2px solid var(--metal3)}
+.luces li.hecha{background:var(--verde);color:#fff;border-color:var(--ink)}
+.luces li.ahora{background:var(--ambar);border-color:var(--ink)}
+.cabina{display:grid;grid-template-columns:320px 1fr;gap:26px;align-items:start}
+.ventana{display:block;width:100%;height:auto}
+.pantalla{background:var(--pant);color:var(--fos);border-radius:10px;padding:16px 18px;border:4px solid var(--ink)}
+.pantalla b{font-family:var(--rot);color:var(--ambar)}
+.pantalla p:last-child{margin:0}
+.lado{display:grid;gap:18px}
+.reto{background:var(--metal2);border-radius:12px;border:2px solid var(--metal3);padding:26px 28px}
+.pregunta{font-weight:700;font-size:20px}
+
+.fichas{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 22px}
+.fichas button{color:#fff;box-shadow:none;font-size:17px;padding:12px 6px;border-color:transparent}
+.fichas button:hover{filter:brightness(1.18)}
+.r-dir,.fichas .r-dir:hover{background:var(--dir)} .r-ing,.fichas .r-ing:hover{background:var(--ing)}
+.r-nav,.fichas .r-nav:hover{background:var(--nav)} .r-com,.fichas .r-com:hover{background:var(--com)}
+.zona{margin:0 0 18px}
+.interr{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.interr button{display:grid;justify-items:center;gap:8px;padding:14px 8px;font-size:17px;background:#b9bfb0;box-shadow:none}
+.palanca{width:34px;height:58px;border-radius:17px;background:var(--ink);position:relative}
+.palanca::after{content:"";position:absolute;left:5px;width:24px;height:24px;border-radius:50%;background:#f3f3ea;top:29px;transition:top .15s}
+[aria-pressed=true] .palanca::after{top:5px;background:var(--ambar)}
+.interr small{font:700 16px var(--rot)}
+.piezas{display:flex;flex-wrap:wrap;gap:12px}
+.piezas button[aria-pressed=true]{background:var(--ink);color:#fff}
+ol.orden{margin:14px 0;padding:0;list-style:none;display:grid;gap:6px;counter-reset:n}
+ol.orden li{counter-increment:n;background:#fff;border:2px solid var(--metal3);border-radius:6px;padding:8px 14px;min-height:46px}
+ol.orden li::before{content:counter(n) ". ";font-weight:700}
+.cifrado{font:700 clamp(26px,4.5vw,44px) ui-monospace,Consolas,"DejaVu Sans Mono",monospace;letter-spacing:.12em;color:var(--ambar);text-align:center}
+.tira{font:18px ui-monospace,Consolas,"DejaVu Sans Mono",monospace;text-align:center;overflow-wrap:anywhere;letter-spacing:.2em}
+.grafico{width:100%;height:auto;display:block}
+.opciones{border:0;padding:0;margin:0 0 18px;display:flex;flex-wrap:wrap;gap:10px}
+.opciones legend{font-weight:700;font-size:20px;margin-bottom:8px;padding:0}
+.opciones label{background:#fff;border:2px solid var(--metal3);border-radius:6px;padding:10px 18px;cursor:pointer}
+.opciones label:has(:checked){border-color:var(--ink);background:#fff0cf}
+.aviso{border-radius:8px;padding:14px 18px;margin-top:18px;background:#fff;border:2px solid var(--rojo)}
+.aviso.pista{border-color:var(--ing)}
+.aviso p:last-child{margin:0}
+.logro{background:var(--verde);color:#fff;border-radius:10px;padding:22px 24px;display:flex;gap:22px;align-items:center;margin-bottom:20px}
+.logro .letra{flex:none}
+.letra{width:60px;height:68px;background:#fffbe9;color:var(--ink);border:2px solid var(--ink);border-radius:6px;display:grid;place-items:center;font:700 40px var(--rot)}
+.letras{display:flex;flex-wrap:wrap;gap:8px}
+.letras.zona .letra{width:46px;height:56px;font-size:32px}
+.mini .letra{width:29px;height:34px;font-size:21px;border-width:1px;border-radius:4px}
+.mini .vacia{background:transparent;border:1px dashed var(--metal3)}
+.pie{margin-top:22px;padding-top:18px;border-top:2px solid var(--metal3);display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.inicio{display:grid;grid-template-columns:1.15fr 1fr;gap:44px;align-items:center;padding:20px 0}
+.inicio form{background:var(--metal2);border:2px solid var(--metal3);border-radius:12px;padding:22px 24px;display:grid;gap:16px;margin-top:22px}
+.inicio form label{font-weight:700;display:grid;gap:5px}
+.inicio form label.check{display:flex;gap:10px;font-weight:400;align-items:flex-start}
+.check input{width:22px;height:22px;flex:none;margin-top:3px}
+dialog{border:4px solid var(--ink);border-radius:12px;padding:0;max-width:min(640px,94vw);width:100%;background:var(--metal2);color:var(--ink)}
+dialog.ancho{max-width:min(860px,94vw)}
+dialog::backdrop{background:rgba(15,28,27,.8)}
+dialog .cab{color:#fff;padding:14px 22px;font:700 26px var(--rot);background:var(--ink)}
+dialog .cue{padding:20px 22px}
+dialog .cue .dato-ficha{font-size:23px;line-height:1.45}
+table{border-collapse:collapse;width:100%;font-size:16px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--metal3);vertical-align:top}
+footer{text-align:center;padding:10px 20px 26px;font-size:15px;color:var(--ink2)}
+footer button{font-size:15px;padding:5px 12px;box-shadow:none;border-width:1px}
+#papel{display:none}
+@media(max-width:900px){.cabina,.inicio{grid-template-columns:1fr}.ventana{max-width:270px;margin:auto}.fichas{grid-template-columns:1fr 1fr}.reto{padding:20px 16px}.luces li{height:34px;font-size:16px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+  body{background:#fff;font-size:12.5pt} body>*:not(#papel){display:none!important} #papel{display:block}
+  #papel section{break-after:page} #papel section:last-child{break-after:auto}
+  #papel .t{color:#fff;padding:8px 14px;font:700 20pt var(--rot);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #papel tr{break-inside:avoid} #papel table{font-size:12pt}
+  .diploma{border:6px double #1d2622;padding:50px 40px;text-align:center} .diploma p{margin:14px auto}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="marca">Apolo 13</div>
+  <div id="datos" class="fila oculto" style="gap:10px 28px">
+    <div class="dato"><span>Tiempo</span><span id="reloj" role="timer"></span></div>
+    <div class="dato"><span>Oxígeno <span id="oxiN"></span></span><div class="barra"><i id="oxiB"></i></div></div>
+    <div class="letras mini" id="letrasMini" aria-label="Letras conseguidas"></div>
+  </div>
+  <button id="bSonido" type="button"></button>
+</header>
+<main id="app"></main>
+<footer>Inspirado en la misión real de abril de 1970. Diálogos y datos de los retos, simplificados. <button id="bDocente" type="button">Docente</button></footer>
+<dialog id="dlg"></dialog>
+<div id="papel"></div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const ROLES={dir:"Dirección",ing:"Ingeniería",nav:"Navegación",com:"Comunicaciones"};
+const PALABRA="ELPARACAIDAS", CLAVE_DOCENTE="1970", GUARDADO="apolo13_v3";
+const PERDIDA=3, PISTA=3, CRITICA=5, BARRAS=[22,16,30,7,3];
+const ABC="ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const cifrar=(t,n)=>t.replace(/[A-Z]/g,c=>ABC[(ABC.indexOf(c)+n)%26]);
+const limpio=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9]/g,"");
+// Admite "15", "15 h", "15 horas", "1,5"...
+function numero(s){const m=String(s).trim().match(/^[^\d]*(\d+(?:[.,]\d+)?)[^\d]*$/);return m?Number(m[1].replace(",",".")):null}
+
+const CONSUMO={"Soporte vital":40,"Comunicaciones":25,"Navegación":35,"Laboratorio":30,"Calefacción":45};
+const PIEZAS=["8,09","8,45","8,58","8,7","8,9","8,95"];
+const PASOS=["Conectar la manguera","Colocar la bolsa","Encender el ventilador","Sellar con cinta","Doblar el cartón"];
+const ORDEN=["Doblar el cartón","Colocar la bolsa","Sellar con cinta","Conectar la manguera","Encender el ventilador"];
+const IMPULSOS={A:[2,-3],B:[3,-1],C:[-1,-2]}, SALIDA=[2,9], META=[8,0], RESTOS=[[6,3],[3,4]];
+
+const RETOS=[
+{t:"La fuga de oxígeno",letra:"A",tipo:"texto",vis:"grafico",
+ radio:"Houston, hemos tenido un problema. Se ha oído un golpe y algo se escapa al espacio.",
+ texto:"El tanque 2 ha explotado y el tanque 1 pierde oxígeno. Mirad el gráfico y juntad los datos de vuestras fichas.",
+ pregunta:"¿A qué hora exacta se quedará vacío el tanque 1?",ayudaCampo:"Hora, por ejemplo 09:45",
+ fichas:{dir:"Olvidaos del tanque 2: ya está perdido. Solo importa el tanque 1.",ing:"El tanque 1 pierde siempre la misma cantidad en el mismo tiempo.",nav:"El primer punto del gráfico se midió a las 21:10. Entre una línea vertical y la siguiente pasan 10 minutos.",com:"La tripulación pide la hora con el reloj de 24 horas."},
+ comprobar(v){const m=v.trim().match(/^(\d{1,2})\s*[:.,h ]?\s*(\d{2})\s*h?$/i);if(!m)return"Escribid una hora con horas y minutos, como 09:45.";
+  const h=+m[1],n=+m[2];if(h===22&&n===10)return true;if(h===10&&n===10)return"¡Casi! Usad el reloj de 24 horas.";
+  if(h===21&&n===30)return"A esa hora se tomó la última medida. Todavía quedaba oxígeno.";return"Fijaos en cuánto baja entre un punto y el siguiente, y seguid bajando hasta 0."},
+ pistas:["Leed el valor de cada punto. ¿Cuánto baja de uno a otro?","Baja 15 cada 10 minutos. En el último punto quedan 60.","Un ejemplo parecido: si quedan 40 y baja 20 cada 10 minutos, faltan 2 saltos, o sea, 20 minutos."],
+ sol:"22:10. Baja 15 cada 10 min; quedan 60 a las 21:30, así que faltan 4 saltos (40 min).",
+ real:"El 13 de abril de 1970 estalló un tanque de oxígeno del Apolo 13, camino de la Luna. El otro tanque también se fue vaciando."},
+{t:"El bote salvavidas",letra:"D",tipo:"doble",
+ radio:"Nos mudamos al módulo lunar. Aquí dentro vamos a estar muy apretados.",
+ texto:"El módulo lunar tiene su propio aire y su propia agua, pero no estaba pensado para esto. Hay que calcular si aguantará.",
+ pregunta:"Si consumen al ritmo normal, ¿cuántas horas durarán las reservas con la tripulación actual?",ayudaCampo:"Horas",
+ pregunta2:"¿Qué parte del consumo normal puede gastar cada astronauta para que las reservas lleguen hasta casa?",opciones:["1/2","1/3","1/4","2/3"],
+ fichas:{dir:"El módulo lunar se diseñó para 2 personas.",ing:"Con las personas previstas, las reservas duran 45 horas.",nav:"El viaje de vuelta durará 90 horas.",com:"Ahora mismo hay 3 astronautas a bordo."},
+ comprobar(v,o){const n=numero(v);if(n===null)return"Escribid un número de horas.";if(!o)return"Falta elegir la fracción.";
+  if(n===67.5)return"Con más personas, ¿las reservas duran más o menos?";if(n!==30)return"Calculad primero cuántas horas tendría una persona sola. Después, repartid entre tres.";
+  if(o!=="1/3")return"Las 30 horas son correctas. Ahora pensad: ¿cuántas veces cabe 30 en lo que dura el viaje?";return true},
+ pistas:["Si hay más gente, las reservas duran menos.","Una persona sola tendría 2 × 45 horas. Repartid ese total entre los que hay.","Un ejemplo parecido: si algo dura 20 horas y necesito que dure 80, solo puedo gastar 1/4."],
+ sol:"30 horas y 1/3. 2 × 45 = 90; 90 : 3 = 30. Para llegar a 90 horas hay que gastar la tercera parte.",
+ real:"El módulo lunar, llamado Aquarius, estaba preparado para dos personas durante unos dos días. Mantuvo vivas a tres durante casi cuatro."},
+{t:"Apagad todo lo que podáis",letra:"R",tipo:"interruptores",
+ radio:"Houston, las baterías se agotan. Decidnos qué apagamos.",
+ texto:"Todos los sistemas están encendidos y gastan demasiado. Elegid cuáles se quedan en marcha.",
+ pregunta:"Dejad encendida solo la combinación correcta.",
+ fichas:{dir:"El consumo total debe ser exactamente 100. El soporte vital no se apaga nunca.",ing:"El soporte vital gasta 40.",nav:"Navegación gasta 35. El laboratorio gasta 30.",com:"Comunicaciones gasta 25. La calefacción gasta 45."},
+ comprobar(a){const s=a.reduce((x,k)=>x+CONSUMO[k],0);if(!a.includes("Soporte vital"))return(s===100?"Suma 100, pero":"Cuidado:")+" habéis apagado el soporte vital. ¡La tripulación se queda sin aire!";
+  return s===100||`Esa combinación gasta ${s}. Tiene que gastar exactamente 100.`},
+ pistas:["Empezad por el sistema que no se puede apagar.","Si el soporte vital gasta 40, ¿cuánto queda para el resto?","Buscad dos sistemas que sumen 60."],
+ sol:"Encendidos: soporte vital (40), comunicaciones (25) y navegación (35). La trampa es 25 + 30 + 45, que suma 100 sin soporte vital.",
+ real:"La tripulación apagó casi todo en la nave principal, llamada Odyssey, para guardar sus baterías hasta el final."},
+{t:"Hasta la última gota de batería",letra:"A",tipo:"texto",
+ radio:"Necesitamos saber cuánto tiempo tendremos el ordenador de guiado.",
+ texto:"La energía de la batería se reparte entre cuatro sistemas. Cada ficha tiene una parte. Lo que sobra es para el ordenador de guiado.",
+ pregunta:"¿Cuántas horas puede funcionar el ordenador de guiado?",ayudaCampo:"Horas",
+ fichas:{dir:"El soporte vital recibe el 40 % de la batería.",ing:"La batería tiene 240 unidades. El ordenador de guiado gasta 9 unidades cada hora.",nav:"Navegación recibe 1/4 de la batería.",com:"Comunicaciones recibe 0,2 de la batería."},
+ comprobar(v){const n=numero(v);if(n===4)return true;if(n===36)return"36 son las unidades que sobran. ¿Para cuántas horas dan?";if(n===204)return"204 es lo que gastan los otros tres. ¿Cuánto sobra?";return"Calculad cada parte de la batería por separado y después ved cuánto sobra."},
+ pistas:["Calculad las tres partes de 240: 40 %, 1/4 y 0,2.","0,2 es lo mismo que 20 %. Y el 10 % de 240 es 24.","Sumad las tres partes, restadlas de 240 y dividid lo que quede entre 9."],
+ sol:"4 horas. 96 + 60 + 48 = 204; 240 − 204 = 36; 36 : 9 = 4.",
+ real:"Para volver, el módulo lunar gastó mucha menos energía de la habitual. El ordenador pasó apagado buena parte del viaje."},
+{t:"Una pieza que encaje",letra:"S",tipo:"piezas",
+ radio:"Se ha encendido la alarma del dióxido de carbono. El filtro de repuesto no encaja.",
+ texto:"El aire se está llenando de dióxido de carbono, el gas que soltamos al respirar. Hay que buscar adaptadores que sirvan entre las piezas de a bordo.",
+ pregunta:"Marcad todas las piezas que sirven.",
+ fichas:{dir:"Puede haber más de una pieza válida. Hay que encontrarlas todas.",ing:"El adaptador tiene que medir más de 8,5 cm.",nav:"El hueco de la pared obliga a que mida menos de 8,9 cm. Si mide justo 8,9, se atasca.",com:"La tripulación avisa: las etiquetas están en centímetros y algunas tienen dos decimales."},
+ comprobar(a){if(!a.length)return"Marcad al menos una pieza.";const n=a.map(x=>numero(x));
+  if(n.some(x=>x<=8.5))return"Alguna pieza es demasiado pequeña. Comparad primero las décimas: 8,45 es menor que 8,5.";
+  if(n.some(x=>x>=8.9))return"Alguna pieza es demasiado grande y se atasca.";return a.length===2||"Lo marcado sirve, pero falta alguna pieza."},
+ pistas:["Escribid todas las medidas con dos decimales: 8,7 es 8,70.","Tienen que estar entre 8,50 y 8,90, sin contar los extremos.","Colocad las seis piezas en una recta numérica y tachad las que se salen."],
+ sol:"8,58 y 8,7.",
+ real:"Los filtros de la nave principal eran cuadrados y los huecos del módulo lunar, redondos. Había filtros de sobra, pero no encajaban."},
+{t:"Cinta, cartón y una bolsa",letra:"C",tipo:"orden",
+ radio:"Tenemos cinta, cartón, una bolsa y una manguera. ¿En qué orden lo montamos?",
+ texto:"En Houston habéis construido un adaptador con lo mismo que hay en la nave. Dictad los pasos en el orden correcto.",
+ pregunta:"Pulsad los cinco pasos en orden.",
+ fichas:{dir:"La bolsa se coloca justo después de doblar el cartón.",ing:"La cinta sella la bolsa, así que la bolsa ya tiene que estar puesta.",nav:"La manguera se conecta cuando todo está sellado.",com:"El ventilador no se enciende hasta que la manguera está conectada."},
+ comprobar(a){if(a.length<5)return"Faltan pasos: tienen que ser cinco.";const p=x=>a.indexOf(x);
+  if(p(ORDEN[1])!==p(ORDEN[0])+1)return"Revisad la ficha de Dirección: el cartón y la bolsa.";if(p(ORDEN[2])<p(ORDEN[1]))return"Estáis sellando una bolsa que aún no está puesta.";
+  if(p(ORDEN[3])<p(ORDEN[2]))return"La manguera se ha conectado antes de sellar.";if(p(ORDEN[4])<p(ORDEN[3]))return"El ventilador está en marcha sin manguera.";return true},
+ pistas:["Buscad el paso que no necesita que se haya hecho nada antes.","Escribid cada paso en un papelito y movedlos sobre la mesa.","Se empieza por el cartón y se acaba por el ventilador."],
+ sol:ORDEN.join(" → ")+".",
+ real:"El invento funcionó. Los ingenieros lo probaron en tierra y dictaron las instrucciones por radio. Usaron bolsas, cartón, cinta adhesiva y mangueras de los trajes."},
+{t:"Un mensaje revuelto",letra:"E",tipo:"texto",vis:"cifrado",
+ radio:"Vuestro último mensaje ha llegado... con las letras cambiadas...",
+ texto:"Hay restos de la explosión alrededor de la nave y no se distinguen las estrellas. Este mensaje dice cómo orientarse.",
+ pregunta:"¿Qué dice el mensaje?",ayudaCampo:"Mensaje descifrado",
+ fichas:{dir:"Todas las letras han avanzado el mismo número de puestos en el alfabeto.",ing:"El ordenador usa un alfabeto de 26 letras, sin la Ñ. Después de la Z vuelve a empezar por la A.",nav:"La primera letra del mensaje original es una B.",com:"El mensaje tiene tres palabras. Para leerlo hay que ir hacia atrás."},
+ comprobar(v){const s=limpio(v);if(s==="BUSCADELSOL")return true;if(!s)return"Escribid el mensaje.";if(s[0]!=="B")return"La primera letra no coincide con la ficha de Navegación.";return"Algunas letras no cuadran. Comprobad que todas retroceden los mismos puestos."},
+ pistas:["¿Cuántos puestos hay de la B a la G?","Retroceded 5 puestos cada letra.","Las dos primeras: G → B y Z → U."],
+ sol:"BUSCAD EL SOL. Cada letra retrocede 5 puestos.",
+ real:"Los restos brillaban tanto que se confundían con estrellas. La tripulación comprobó su orientación mirando el Sol."},
+{t:"Rumbo a la Tierra",letra:"A",tipo:"mapa",
+ radio:"Motor preparado. Dadnos la lista de impulsos.",
+ texto:"La nave debe llegar al punto T, la entrada hacia la Tierra. Hay tres tipos de impulso. Planificad la ruta en papel antes de encender el motor.",
+ pregunta:"¿Qué impulsos hay que dar y en qué orden?",
+ fichas:{dir:"Hay combustible para 4 impulsos como máximo. Ningún impulso puede terminar sobre los restos (×). Pasar por encima sí se puede.",ing:"Impulso B: 3 cuadros a la derecha y 1 hacia abajo.",nav:"Impulso A: 2 cuadros a la derecha y 3 hacia abajo.",com:"Impulso C: 1 cuadro a la izquierda y 2 hacia abajo."},
+ comprobar(a){if(!a.length)return"Elegid al menos un impulso.";let[x,y]=SALIDA;
+  for(let i=0;i<a.length;i++){x+=IMPULSOS[a[i]][0];y+=IMPULSOS[a[i]][1];
+   if(RESTOS.some(r=>r[0]===x&&r[1]===y))return`El impulso ${i+1} termina en (${x}, ${y}), justo sobre los restos.`;
+   if(x<0||x>10||y<0)return`El impulso ${i+1} saca la nave del mapa.`}
+  return x===META[0]&&y===META[1]||`La nave ha terminado en (${x}, ${y}) y tenía que llegar a (8, 0).`},
+ pistas:["En total hay que avanzar 6 a la derecha y 9 hacia abajo.","Tres impulsos A llegarían, pero chocan con los restos. Probad a mezclar los tres tipos.","Necesitáis dos A, una B y una C. Falta encontrar un orden que evite los restos."],
+ sol:"Dos A, una B y una C en un orden que evite los restos, por ejemplo A, B, A, C.",
+ real:"La nave dio la vuelta por detrás de la Luna y encendió el motor del módulo lunar para corregir el rumbo y volver antes."},
+{t:"Frío y sed",letra:"I",tipo:"texto",
+ radio:"Hace muchísimo frío y casi no bebemos. ¿Nos llegará el agua?",
+ texto:"El agua sirve para beber, pero sobre todo para enfriar los aparatos. Hay que comprobar si llega hasta el final del viaje.",
+ pregunta:"Cuando lleguen a la Tierra, ¿para cuántas horas más quedaría agua?",ayudaCampo:"Horas",
+ fichas:{dir:"Enfriar los aparatos gasta 5,4 litros al día.",ing:"En el depósito quedan 24 litros de agua.",nav:"Faltan 3 días y 18 horas para llegar.",com:"Cada uno de los 3 astronautas bebe solo 200 mililitros al día."},
+ comprobar(v){const n=numero(v);if(n===6)return true;if(n===96||n===4)return"Eso es lo que dura el agua en total. ¿Cuánto dura el viaje?";if(n===90)return"Eso es lo que dura el viaje. ¿Y el agua?";return"Calculad primero cuántos litros se gastan al día entre todo. Cuidado: hay litros y mililitros."},
+ pistas:["Pasad los mililitros a litros: 1.000 ml son 1 litro.","Entre los tres beben 0,6 litros al día. Sumadlo a lo que gastan los aparatos.","Pasad a horas lo que dura el agua y lo que dura el viaje, y restad."],
+ sol:"6 horas. 0,6 + 5,4 = 6 l al día; 24 : 6 = 4 días = 96 h; el viaje dura 90 h; 96 − 90 = 6.",
+ real:"Cada astronauta bebía unos 200 ml de agua al día, más o menos un vaso."},
+{t:"La nave helada",letra:"L",tipo:"texto",vis:"barras",
+ radio:"Aquí dentro hace un frío terrible. Hay gotas de agua por todos los paneles.",
+ texto:"Antes de volver a encender la nave principal, el equipo médico necesita la temperatura media de la cabina. El gráfico muestra una lectura por día.",
+ pregunta:"¿Cuál es la temperatura media de la cabina?",ayudaCampo:"Temperatura en °C",
+ fichas:{dir:"Responded con un número entero, sin decimales.",ing:"Un día se estropeó el sensor: es la única lectura que sube en vez de bajar. Esa no cuenta.",nav:"Para calcular la media, primero se suman todas las lecturas válidas.",com:"Después, el total se reparte entre el número de lecturas válidas."},
+ comprobar(v){const n=numero(v);if(n===12)return true;if(n===15.6||n===16)return"Habéis contado la lectura del sensor estropeado.";if(n===9.6||n===10)return"Si quitáis una lectura, ya no quedan 5.";
+  if(n===48)return"48 es la suma. Falta repartir.";if(n===78)return"Esa es la suma de todas, incluida la del sensor estropeado.";return"Sumad las lecturas válidas y dividid entre cuántas son."},
+ pistas:["Buscad la barra que no sigue la tendencia.","Sin la lectura estropeada quedan 4 lecturas: 22, 16, 7 y 3.","Un ejemplo: la media de 10, 20 y 30 es (10 + 20 + 30) : 3 = 20."],
+ sol:"12 °C. Sin la lectura estropeada (30): 22 + 16 + 7 + 3 = 48; 48 : 4 = 12.",
+ real:"La cabina llegó a unos 3 o 4 °C y la humedad se convirtió en gotas sobre los paneles. Se temía un cortocircuito al encender, pero todo funcionó. El astronauta Ken Mattingly ayudó a preparar desde tierra el procedimiento de encendido. Se había quedado sin viajar días antes del despegue por haber estado expuesto a la rubéola."},
+{t:"El hueco en la nave",letra:"P",tipo:"texto",vis:"hueco",
+ radio:"Hemos soltado el módulo de servicio. ¡Le falta un lado entero!",
+ texto:"Antes de la reentrada, la tripulación suelta la parte de la nave que explotó y la fotografía. Houston necesita saber cuánto mide el hueco. Mirad el dibujo.",
+ pregunta:"¿Cuántos metros cuadrados mide el hueco?",ayudaCampo:"Metros cuadrados",
+ fichas:{dir:"Houston quiere el resultado en metros cuadrados (m²).",ing:"Cada cuadro del dibujo mide 50 cm de lado.",nav:"Los cuadros cortados por una línea diagonal son medios cuadros. Dos medios hacen uno entero.",com:"La tripulación lo confirma: el hueco es toda la zona oscura, punta incluida."},
+ comprobar(v){const n=numero(v);if(n===7)return true;if(n===28)return"28 es el número de cuadros. ¿Cuántos metros cuadrados mide cada uno?";
+  if(n===14)return"Un cuadro de 50 cm de lado no mide medio metro cuadrado. ¿Cuántos cuadros caben en un cuadrado de 1 m de lado?";if(n===24||n===6)return"Os falta contar la punta.";
+  if(n===26||n===6.5)return"Revisad los medios cuadros de la punta.";return"Contad los cuadros y pasad el resultado a metros cuadrados."},
+ pistas:["Contad primero los cuadros del rectángulo y después los de la punta.","Hay 28 cuadros. En un cuadrado de 1 m de lado caben 2 × 2 = 4 cuadros de 50 cm.","Si 4 cuadros son 1 m², ¿cuántos metros cuadrados son 28 cuadros?"],
+ sol:"7 m². Rectángulo de 4 × 6 = 24 cuadros, más 4 de la punta: 28. Como 4 cuadros = 1 m², 28 : 4 = 7.",
+ real:"Al ver el módulo de servicio desde la ventanilla, la tripulación descubrió que la explosión había arrancado un panel entero del costado. Lo fotografiaron para que los ingenieros pudieran estudiarlo."},
+{t:"La puerta de entrada",letra:"A",tipo:"radar",
+ radio:"Vemos la Tierra enorme. Preparados para el último encendido.",
+ texto:"Para entrar en la atmósfera, la cápsula tiene que pasar por una franja estrecha. Si se queda corta, entra demasiado plana y rebota. Si se pasa, entra demasiado de golpe y se calienta demasiado. El radar muestra hacia dónde apunta.",
+ pregunta:"¿Cuántos segundos hay que encender el motor?",
+ fichas:{dir:"Apuntad justo al centro de la franja segura, no a un borde.",ing:"Cada segundo de motor mueve la cápsula 2,5 kilómetros en el radar.",nav:"La franja segura va del kilómetro 53 al 77 del radar.",com:"La tripulación informa: ahora mismo apuntan al kilómetro 45."},
+ comprobar(v){const s=+v,k=45+s*2.5,t=String(k).replace(".",",");if(s===8)return true;if(k<53)return`Apuntáis al kilómetro ${t}: os quedáis cortos y la cápsula rebota en la atmósfera.`;
+  if(k>77)return`Apuntáis al kilómetro ${t}: os pasáis y la cápsula entra demasiado de golpe.`;return`El kilómetro ${t} está dentro de la franja, pero no en el centro.`},
+ pistas:["El centro está a la misma distancia del 53 que del 77.","El centro es el kilómetro 65. ¿Cuántos kilómetros faltan desde el 45?","Faltan 20 km. ¿Cuántas veces cabe 2,5 en 20?"],
+ sol:"8 segundos. Centro: (53 + 77) : 2 = 65; faltan 20 km; 20 : 2,5 = 8.",
+ real:"Durante la reentrada se corta la radio unos minutos. En el Apolo 13 el silencio duró más de lo previsto, y en Houston nadie respiraba."}
+];
+
+/* ---------- Estado ---------- */
+let S=null, sel=null, tick=null, ultimo=0, sonido=true, ctx=null;
+const nuevo=o=>({equipo:o.equipo,min:o.min,resta:o.min*60,fichas:o.fichas,filtro:o.filtro,i:0,hecho:false,oxi:100,pistas:RETOS.map(()=>0),fallos:RETOS.map(()=>0),finFallos:0,usado:0,extra:false,reserva:false,fin:false});
+function guardar(){try{localStorage.setItem(GUARDADO,JSON.stringify(S))}catch(e){}}
+function leer(){try{const s=JSON.parse(localStorage.getItem(GUARDADO));return s&&Array.isArray(s.pistas)&&s.pistas.length===RETOS.length?s:null}catch(e){return null}}
+function pitido(notas){if(!sonido)return;try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();notas.forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*.13;o.frequency.value=f;g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.22)})}catch(e){}}
+function verSonido(){$("#bSonido").textContent=sonido?"Sonido: sí":"Sonido: no"}
+function leerVoz(){if(!("speechSynthesis" in window))return;speechSynthesis.cancel();const r=RETOS[S.i];const u=new SpeechSynthesisUtterance([r.t,r.texto,r.pregunta,r.pregunta2||""].join(". "));u.lang="es-ES";u.rate=.95;speechSynthesis.speak(u)}
+function callar(){if("speechSynthesis" in window)speechSynthesis.cancel()}
+
+/* ---------- Reloj: cuenta tiempo real aunque la pestaña esté en segundo plano ---------- */
+function arrancar(){clearInterval(tick);ultimo=Date.now();tick=setInterval(()=>{
+  const a=Date.now(),d=Math.min(90,(a-ultimo)/1000);ultimo=a;if(!S||S.fin)return;S.usado+=d;if(!S.min)return;
+  S.resta-=d;if(S.resta<=0)agotado();cabecera();if(Math.floor(S.resta)%5===0)guardar()},1000)}
+function agotado(){
+  if(!S.extra){S.extra=true;S.resta=600;abrir("Ventana de emergencia","<p>Se ha acabado el tiempo previsto, pero Houston ha encontrado otra oportunidad.</p><p><b>Tenéis 10 minutos más.</b></p>");pitido([440,330,440])}
+  else{S.min=0;S.resta=0;abrir("Sin límite de tiempo","<p>La nave sigue en ruta. Terminad con calma: el reloj ya no cuenta.</p>")}
+  guardar()}
+function cabecera(){
+  $("#datos").classList.toggle("oculto",!S);if(!S)return;
+  const t=Math.max(0,Math.ceil(S.resta));$("#reloj").textContent=S.min?String(Math.floor(t/60)).padStart(2,"0")+":"+String(t%60).padStart(2,"0"):"libre";
+  $("#oxiN").textContent=S.reserva&&S.oxi<=20?S.oxi+" % (reserva)":S.oxi+" %";$("#oxiB").style.width=S.oxi+"%";$("#oxiB").style.background=S.oxi<30?"#ff7a5c":S.oxi<60?"#ffc04d":"#7fdca0";
+  const n=ganadas();$("#letrasMini").innerHTML=RETOS.map((r,i)=>i<n?`<span class="letra">${r.letra}</span>`:'<span class="letra vacia"></span>').join("")}
+const ganadas=()=>Math.min(RETOS.length,S.i+(S.hecho?1:0));
+
+/* ---------- Dibujos ---------- */
+function ventana(n){const r=16+n*8.6,e=r/100;let est="";for(let i=0;i<46;i++)est+=`<circle cx="${(i*73+31)%300}" cy="${(i*127+17)%300}" r="${i%5?1:1.8}" fill="#fff" opacity="${.4+(i%4)*.18}"/>`;
+ return`<svg class="ventana" viewBox="0 0 320 320" role="img" aria-label="Por la ventanilla se ve la Tierra, ${n<4?"todavía lejos":n<8?"cada vez más cerca":"muy cerca"}">
+ <defs><clipPath id="cv"><circle cx="160" cy="160" r="128"/></clipPath><clipPath id="ct"><circle r="100"/></clipPath></defs>
+ <circle cx="160" cy="160" r="157" fill="#959d8d" stroke="#1d2622" stroke-width="4"/><circle cx="160" cy="160" r="131" fill="#1d2622"/>
+ ${[...Array(12)].map((_,i)=>{const a=i*Math.PI/6;return`<circle cx="${160+143*Math.cos(a)}" cy="${160+143*Math.sin(a)}" r="5" fill="#dfe2d6" stroke="#1d2622"/>`}).join("")}
+ <g clip-path="url(#cv)"><rect width="320" height="320" fill="#070d18"/>${est}
+ <g transform="translate(${172-n*1.2} ${168-n*.8}) scale(${e})"><circle r="106" fill="#7ec3f0" opacity=".35"/><g clip-path="url(#ct)"><circle r="100" fill="#1f6fb2"/>
+ <path d="M-70-62Q-30-92 2-70 22-46-8-34-24-4-46-14-82-26-70-62ZM-26 6Q12-6 20 22 14 58-8 82-26 52-34 32ZM42-58Q84-60 98-20 92 18 66 12 40-10 42-58Z" fill="#4c9a5b"/>
+ <path d="M-100-20Q-50-36-8-18T90-30M-90 44Q-30 26 30 46T100 40M-50-84Q0-74 52-86" stroke="#fff" stroke-width="9" stroke-linecap="round" fill="none" opacity=".8"/><path d="M20-100A100 100 0 0 1 20 100 130 130 0 0 0 20-100Z" fill="#06101f" opacity=".5"/></g></g></g>
+ <path d="M75 108Q100 66 142 50" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".22"/></svg>`}
+function grafico(){const X=m=>70+m*7.5,Y=v=>250-v*2.3;let g="";
+ for(let v=0;v<=90;v+=15)g+=`<path d="M70 ${Y(v)}H595" stroke="#365450"/><text x="60" y="${Y(v)+6}" text-anchor="end">${v}</text>`;
+ for(let m=0;m<=70;m+=10)g+=`<path d="M${X(m)} 43V250" stroke="#365450"/>`;
+ const t1=[[0,90],[10,75],[20,60]],t2=[[0,30],[5,0],[20,0]],L=a=>a.map(p=>X(p[0])+","+Y(p[1])).join(" ");
+ return`<div class="pantalla zona"><svg class="grafico" viewBox="0 0 610 300" fill="#c9f2d6" font-size="17" role="img" aria-label="Oxígeno del tanque 1: 90 en el primer punto, 75 en la línea siguiente y 60 en la tercera. El tanque 2 está a cero.">${g}
+ <text x="14" y="24">Oxígeno (%)</text><text x="595" y="284" text-anchor="end">Tiempo</text><polyline points="${L(t2)}" fill="none" stroke="#ff8a6e" stroke-width="4" stroke-dasharray="7 6"/><polyline points="${L(t1)}" fill="none" stroke="#ffc04d" stroke-width="4"/>
+ ${t1.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="7" fill="#ffc04d"/>`).join("")}<text x="${X(20)+14}" y="${Y(60)-6}" fill="#ffc04d">Tanque 1</text><text x="${X(8)}" y="${Y(0)-10}" fill="#ffab96">Tanque 2</text></svg></div>`}
+function barras(){const Y=v=>250-v*6;let g="";for(let v=0;v<=30;v+=10)g+=`<path d="M60 ${Y(v)}H590" stroke="#365450"/><text x="50" y="${Y(v)+6}" text-anchor="end">${v}</text>`;
+ return`<div class="pantalla zona"><svg class="grafico" viewBox="0 0 610 300" fill="#c9f2d6" font-size="17" role="img" aria-label="Temperatura de la cabina. Día 1: 22. Día 2: 16. Día 3: 30. Día 4: 7. Día 5: 3.">${g}<text x="14" y="30">°C</text>
+ ${BARRAS.map((v,i)=>`<rect x="${92+i*100}" y="${Y(v)}" width="56" height="${v*6}" fill="#ffc04d"/><text x="${120+i*100}" y="${Y(v)-8}" text-anchor="middle" font-weight="700" fill="#ffc04d">${v}</text><text x="${120+i*100}" y="276" text-anchor="middle">Día ${i+1}</text>`).join("")}</svg></div>`}
+function hueco(){const P=c=>40+c*30,Q=f=>20+(10-f)*30;let g="";for(let c=0;c<=8;c++)g+=`<path d="M${P(c)} 20V320" stroke="#5c6b5f"/>`;for(let f=0;f<=10;f++)g+=`<path d="M40 ${Q(f)}H280" stroke="#5c6b5f"/>`;
+ const pts=[[2,1],[6,1],[6,7],[4,9],[2,7]].map(([c,f])=>P(c)+","+Q(f)).join(" ");
+ return`<div class="pantalla zona"><svg class="grafico" style="max-width:480px;margin:auto" viewBox="0 0 440 340" font-size="16" role="img" aria-label="Costado del módulo de servicio sobre una cuadrícula. El hueco es un rectángulo de 4 cuadros de ancho y 6 de alto, con una punta triangular encima de 4 cuadros de base y 2 de alto.">
+ <rect x="40" y="20" width="240" height="300" fill="#b9bfb0"/><polygon points="${pts}" fill="#0b1413"/>${g}<polygon points="${pts}" fill="none" stroke="#ff8a6e" stroke-width="3"/>
+ <path d="M300 50h24m-24 30h24" stroke="#c9f2d6"/><path d="M312 50v30" stroke="#c9f2d6"/><text x="332" y="70" fill="#c9f2d6">1 cuadro</text><text x="300" y="300" fill="#c9f2d6">Módulo de</text><text x="300" y="320" fill="#c9f2d6">servicio</text></svg></div>`}
+function mapa(ruta){const P=v=>34+v*36,Q=v=>394-v*36;let g="";for(let i=0;i<=10;i++)g+=`<path d="M${P(i)} 34V394M34 ${Q(i)}H394" stroke="#365450"/><text x="${P(i)}" y="424" text-anchor="middle">${i}</text><text x="24" y="${Q(i)+5}" text-anchor="end">${i}</text>`;
+ let p=[SALIDA];(ruta||[]).forEach(k=>{const u=p[p.length-1];p.push([u[0]+IMPULSOS[k][0],u[1]+IMPULSOS[k][1]])});const u=p[p.length-1];
+ return`<svg class="grafico" style="max-width:470px;margin:auto" viewBox="0 0 420 432" fill="#c9f2d6" font-size="15" role="img" aria-label="Mapa de coordenadas. Nave en (2, 9). Destino T en (8, 0). Restos en (6, 3) y (3, 4).">${g}
+ ${RESTOS.map(r=>`<path d="M${P(r[0])-10} ${Q(r[1])-10}l20 20m0-20l-20 20" stroke="#ff8a6e" stroke-width="5"/>`).join("")}
+ <circle cx="${P(8)}" cy="${Q(0)}" r="15" fill="#1f6fb2" stroke="#fff" stroke-width="2"/><text x="${P(8)}" y="${Q(0)+6}" text-anchor="middle" fill="#fff" font-weight="700">T</text>
+ <polyline points="${p.map(c=>P(c[0])+","+Q(c[1])).join(" ")}" fill="none" stroke="#ffc04d" stroke-width="3"/>${p.map(c=>`<circle cx="${P(c[0])}" cy="${Q(c[1])}" r="4" fill="#ffc04d"/>`).join("")}
+ <path d="M${P(u[0])} ${Q(u[1])-15}l12 25h-24z" fill="#fff" stroke="#1d2622" stroke-width="2"/></svg>`}
+function radar(seg){const X=k=>30+(k-40)*13.2,k=seg===null?45:45+seg*2.5,t=String(k).replace(".",",");let g="";for(let i=40;i<=80;i+=5)g+=`<path d="M${X(i)} 70v14" stroke="#c9f2d6" stroke-width="2"/><text x="${X(i)}" y="106" text-anchor="middle">${i}</text>`;
+ return`<svg class="grafico" viewBox="0 0 590 130" fill="#c9f2d6" font-size="17" role="img" aria-label="Radar: la cápsula apunta al kilómetro ${t}">${seg===null?"":`<rect x="${X(53)}" y="54" width="${24*13.2}" height="16" fill="#2f9a60"/>`}<path d="M30 70H558" stroke="#c9f2d6" stroke-width="3"/>${g}<text x="558" y="126" text-anchor="end">kilómetros</text><path d="M${X(k)} 66l-12-26h24z" fill="#ffc04d"/><text x="${X(k)}" y="30" text-anchor="middle" fill="#ffc04d" font-weight="700">${t}</text></svg>`}
+
+/* ---------- Pantallas ---------- */
+function inicio(){S=null;clearInterval(tick);callar();cabecera();const g=leer(),hay=g&&!g.fin;
+ $("#app").innerHTML=`<div class="inicio"><div><h1>Traedlos a casa</h1>
+ <p>Abril de 1970. Una explosión ha dejado sin energía la nave Apolo 13, a más de 300.000 kilómetros de la Tierra. Dentro viajan tres astronautas.</p>
+ <p>Vosotros sois el equipo de control de Houston. Resolved doce problemas y ganad una letra con cada uno. Al final, las letras formarán la contraseña del último sistema.</p>
+ <form id="fIni"><label>Nombre del equipo<input type="text" id="equipo" maxlength="30" autocomplete="off" placeholder="Equipo Aquarius"></label>
+ <label>Tiempo<select id="min"><option value="30">30 minutos</option><option value="40" selected>40 minutos</option><option value="50">50 minutos</option><option value="0">Sin límite</option></select></label>
+ <label>Fichas de los especialistas<select id="fich"><option value="1">En la pantalla</option><option value="0">Impresas en papel</option></select></label>
+ <label class="check"><input type="checkbox" id="filtro"><span>Construir el filtro de verdad en el reto 6 (hace falta material)</span></label>
+ <div class="fila"><button class="ok">Empezar la misión</button>${hay?'<button type="button" id="bSeguir">Seguir la partida guardada</button>':""}</div></form></div><div>${ventana(3)}</div></div>`;
+ $("#fIni").onsubmit=e=>{e.preventDefault();if(hay&&!confirm("Hay una partida guardada de «"+g.equipo+"». Si empezáis otra, se borrará. ¿Continuar?"))return;
+  S=nuevo({equipo:$("#equipo").value.trim()||"Equipo Aquarius",min:+$("#min").value,fichas:$("#fich").value==="1",filtro:$("#filtro").checked});guardar();pitido([330,440,550]);reglas();pintar();arrancar()};
+ if(hay)$("#bSeguir").onclick=()=>{S=g;pintar();arrancar()}}
+function reglas(){abrir("Antes de empezar",`<p>Repartid los cuatro puestos: <b>Dirección, Ingeniería, Navegación y Comunicaciones</b>. Si sois tres, alguien lleva dos.</p><p>Cada puesto tiene un dato distinto en cada reto. <b>No se enseña la ficha: se cuenta.</b></p><p><b>Solo hay oxígeno para toda la misión y no se recupera.</b> Al final, <b>cada % de oxígeno que os quede vale 1 punto</b>, y sumaréis 1 punto más por cada minuto que tardéis menos de 50.</p><ul><li>Cada error: −${PERDIDA} %</li><li>La primera pista de cada reto: −${PISTA} %</li><li>Cada pista crítica, la segunda y la tercera: −${CRITICA} %</li></ul><p>Pensad bien antes de comprobar.</p><p>Tened a mano papel y lápiz. A mitad de misión, cambiad de puesto.</p>`)}
+function luces(){return`<ol class="luces" aria-label="Retos">${RETOS.map((r,i)=>`<li class="${i<ganadas()?"hecha":i===S.i?"ahora":""}" ${i===S.i?'aria-current="step"':""}>${i<ganadas()?"✓":i+1}</li>`).join("")}</ol>`}
+function marco(dentro,radio){$("#app").innerHTML=luces()+`<div class="cabina"><div class="lado">${ventana(ganadas()*10/RETOS.length)}<div class="pantalla"><p><b>Radio de la nave</b></p><p>${radio}</p></div></div><section class="reto">${dentro}</section></div>`;cabecera()}
+function pintar(){callar();if(S.fin)return final();if(S.i>=RETOS.length)return ultima();if(S.hecho)return superado();
+ const r=RETOS[S.i];sel=r.tipo==="interruptores"?Object.keys(CONSUMO):[];
+ marco(`<h2 tabindex="-1" id="tit">${S.i+1}. ${r.t}</h2><p>${r.texto}</p>${S.fichas?`<div class="fichas">${Object.keys(ROLES).map(k=>`<button type="button" class="r-${k}" data-rol="${k}">${ROLES[k]}</button>`).join("")}</div>`:"<p>Mirad el reto "+(S.i+1)+" en vuestras fichas de papel.</p>"}
+ <form id="fReto">${cuerpo(r)}<button class="ok">${r.tipo==="mapa"||r.tipo==="radar"?"Encender el motor":"Comprobar"}</button></form><div id="aviso" aria-live="polite"></div><div id="pistas" aria-live="polite"></div>
+ <div class="pie"><button type="button" id="bPista"></button>${"speechSynthesis" in window?'<button type="button" id="bVoz">Escuchar</button>':""}</div>`,r.radio);
+ document.querySelectorAll("[data-rol]").forEach(b=>b.onclick=()=>ficha(b.dataset.rol));
+ $("#fReto").onsubmit=e=>{e.preventDefault();validar()};$("#bPista").onclick=pedirPista;if($("#bVoz"))$("#bVoz").onclick=leerVoz;
+ eventos(r);verPistas();$("#tit").focus({preventScroll:true});scrollTo(0,0)}
+const campo=r=>`<p class="pregunta"><label for="resp">${r.pregunta}</label></p><p><input type="text" id="resp" autocomplete="off" placeholder="${r.ayudaCampo}"></p>`;
+function cuerpo(r){
+ if(r.tipo==="texto")return({grafico,barras,hueco,cifrado:()=>`<div class="pantalla zona"><p class="cifrado" style="max-width:none">${cifrar("BUSCAD EL SOL",5)}</p><p class="tira" style="max-width:none">${ABC}</p></div>`}[r.vis]||(()=>""))()+campo(r);
+ if(r.tipo==="doble")return campo(r)+`<fieldset class="opciones"><legend>${r.pregunta2}</legend>${r.opciones.map(o=>`<label><input type="radio" name="op" value="${o}"> ${o}</label>`).join("")}</fieldset>`;
+ const p=`<p class="pregunta">${r.pregunta}</p>`;
+ if(r.tipo==="interruptores")return p+`<div class="interr zona">${Object.keys(CONSUMO).map(k=>`<button type="button" data-k="${k}" aria-pressed="true"><span class="palanca"></span>${k}<small>Encendido</small></button>`).join("")}</div>`;
+ if(r.tipo==="piezas")return p+`<div class="piezas zona">${PIEZAS.map(k=>`<button type="button" data-k="${k}" aria-pressed="false">${k} cm</button>`).join("")}</div>`;
+ if(r.tipo==="orden")return p+`<div class="piezas">${PASOS.map(k=>`<button type="button" data-k="${k}">${k}</button>`).join("")}</div><ol class="orden" id="orden"></ol><p><button type="button" id="bQuitar">Quitar el último</button></p>`;
+ if(r.tipo==="mapa")return`<div class="pantalla zona" id="mapa">${mapa()}</div>`+p+`<div class="piezas">${Object.keys(IMPULSOS).map(k=>`<button type="button" data-k="${k}">Impulso ${k}</button>`).join("")}<button type="button" id="bQuitar">Quitar el último</button></div><p style="margin-top:14px">Plan: <b id="plan">vacío</b></p>`;
+ return`<div class="pantalla zona" id="escala">${radar(null)}</div><p class="pregunta"><label for="seg">${r.pregunta}</label></p><p class="fila"><input type="range" id="seg" min="0" max="20" value="0" style="flex:1;min-width:200px"><b id="segN" style="min-width:7.5em">0 segundos</b></p>`}
+function eventos(r){const bs=[...document.querySelectorAll("#fReto [data-k]")];
+ if(r.tipo==="interruptores"||r.tipo==="piezas")bs.forEach(b=>b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);const s=b.querySelector("small");if(s)s.textContent=on?"Encendido":"Apagado";sel=bs.filter(x=>x.getAttribute("aria-pressed")==="true").map(x=>x.dataset.k);pitido([on?520:300])});
+ if(r.tipo==="orden"||r.tipo==="mapa"){const max=r.tipo==="orden"?5:4,ver=()=>{if(r.tipo==="orden"){$("#orden").innerHTML=[0,1,2,3,4].map(i=>`<li>${sel[i]||""}</li>`).join("");bs.forEach(b=>b.disabled=sel.includes(b.dataset.k))}else{$("#plan").textContent=sel.join(", ")||"vacío";bs.forEach(b=>b.disabled=sel.length>=max);$("#mapa").innerHTML=mapa()}$("#bQuitar").disabled=!sel.length};
+  bs.forEach(b=>b.onclick=()=>{if(sel.length<max){sel.push(b.dataset.k);ver()}});$("#bQuitar").onclick=()=>{sel.pop();ver()};ver()}
+ if(r.tipo==="radar")$("#seg").oninput=e=>{$("#segN").textContent=e.target.value+(e.target.value==="1"?" segundo":" segundos")}}
+function validar(){const r=RETOS[S.i];if(S.hecho)return;let v;
+ if(r.tipo==="texto"||r.tipo==="doble"){const t=$("#resp").value;if(!t.trim()){avisar("Escribid antes una respuesta.");return}const o=document.querySelector("[name=op]:checked");v=r.comprobar(t,o&&o.value);if(r.tipo==="doble"&&!o){avisar("Falta elegir la fracción.");return}}
+ else v=r.comprobar(r.tipo==="radar"?$("#seg").value:sel);
+ if(r.tipo==="mapa"&&sel.length)$("#mapa").innerHTML=mapa(sel);if(r.tipo==="radar")$("#escala").innerHTML=radar(+$("#seg").value);
+ if(v===true){S.hecho=true;guardar();pitido([440,554,659,880]);superado()}
+ else{S.fallos[S.i]++;const c=perderOxigeno();guardar();cabecera();pitido([220,175]);avisar(v,c)}}
+function perderOxigeno(c=PERDIDA){if(!S.oxi&&S.reserva)return"Sin oxígeno de reserva. La nave sigue, pero la puntuación ya está a cero.";S.oxi=Math.max(0,S.oxi-c);if(S.oxi>0)return`Oxígeno: −${c} %. Ya no se recupera.`;if(!S.reserva){S.reserva=true;S.oxi=20;return"¡Oxígeno a cero! Houston conecta la reserva de emergencia: un 20 % y ni una gota más."}return"Sin oxígeno de reserva. La nave sigue, pero la puntuación ya está a cero."}
+function avisar(t,c){$("#aviso").innerHTML=`<div class="aviso"><p><b>${t}</b></p>${c?`<p>${c}</p>`:""}</div>`}
+const nombrePista=i=>i===0?"Pista":"Pista crítica "+i;
+function verPistas(){const r=RETOS[S.i],n=S.pistas[S.i],b=$("#bPista");$("#pistas").innerHTML=r.pistas.slice(0,n).map((p,i)=>`<div class="aviso pista"><p><b>${nombrePista(i)}.</b> ${p}</p></div>`).join("");
+ b.disabled=n>=3;b.textContent=n>=3?"No hay más pistas":n===0?`Pedir pista (−${PISTA} % de oxígeno)`:`Pedir pista crítica (−${CRITICA} % de oxígeno)`}
+function pedirPista(){const n=S.pistas[S.i];if(n>=3)return;const c=perderOxigeno(n===0?PISTA:CRITICA);S.pistas[S.i]++;guardar();cabecera();verPistas();if(/reserva/.test(c))avisar(c);pitido([300])}
+function ficha(k){abrir(ROLES[k],`<p>Solo mira esta ficha quien lleva <b>${ROLES[k]}</b>. Cuéntaselo al resto.</p><p class="dato-ficha">${RETOS[S.i].fichas[k]}</p>`,"r-"+k)}
+function superado(){const r=RETOS[S.i],f=S.i===5&&S.filtro,ult=S.i===RETOS.length-1;
+ marco(`<div class="logro"><div class="letra">${r.letra}</div><div><h2 tabindex="-1" id="tit" style="margin:0">Reto ${S.i+1} superado</h2>Habéis ganado la letra ${r.letra}. Apuntadla.</div></div><h3>Lo que pasó de verdad</h3><p>${r.real}</p>
+ ${f?"<h3>Ahora, con vuestras manos</h3><p>Unid una caja cuadrada y un tubo redondo con cartón, una bolsa y cinta adhesiva. El aire tiene que pasar de un lado al otro sin escaparse.</p><p>Cuando lo tengáis, llamad a vuestro docente para probarlo.</p>":""}
+ ${S.i===5?"<p><b>Cambio de turno:</b> pasad cada uno a un puesto distinto antes de seguir.</p>":""}<button class="ok" id="bSig">${f?"El docente ha dado el visto bueno":ult?"Ir al último sistema":"Siguiente reto"}</button>`,"Recibido, Houston. Gracias.");
+ $("#bSig").onclick=()=>{S.i++;S.hecho=false;guardar();pintar()};$("#tit").focus({preventScroll:true});scrollTo(0,0)}
+function ultima(){marco(`<h2>El último sistema</h2><p>La cápsula ha atravesado la atmósfera, pero sigue cayendo muy deprisa. Falta una última orden.</p><p>Ordenad vuestras doce letras.</p><div class="letras zona">${RETOS.map(r=>`<span class="letra">${r.letra}</span>`).join("")}</div>
+ <form id="fFin"><p class="pregunta"><label for="resp">Contraseña</label></p><p><input type="text" id="resp" autocomplete="off"></p><button class="ok">Activar</button></form><div id="aviso" aria-live="polite"></div>`,"Houston, seguimos cayendo muy rápido. ¿Qué falta?");
+ $("#fFin").onsubmit=e=>{e.preventDefault();const v=limpio($("#resp").value);if(!v)return;if(v===PALABRA){S.fin=true;guardar();pitido([392,523,659,784,1047]);return final()}
+  S.finFallos++;const c=perderOxigeno();guardar();cabecera();pitido([220,175]);
+  avisar(v==="PARACAIDAS"?"¡Casi! Os sobran dos letras: hay que usar las doce.":v.length!==12?"La contraseña usa las doce letras.":"Esa no es la contraseña.",(S.finFallos===2?"Pista: son dos palabras. ":S.finFallos>2?"Pista: la primera palabra tiene dos letras. ":"")+c)}}
+const suma=a=>a.reduce((x,y)=>x+y,0);
+const NIVELES=[[110,"Leyendas del Cosmos","Una misión casi perfecta. Vuestros nombres irían en la pared de Control de Misión."],[90,"Comando Estelar","Precisión de ingeniería: pocos errores, mucha cabeza y nervios de acero."],[65,"Escuadrón Lunar","Buen equipo. Con un poco más de calma, llegaréis más alto."],[40,"Patrulla Orbital","Lo habéis conseguido con esfuerzo. Lo importante es que están en casa."],[0,"Cadetes del Espacio","Ha costado, pero no os habéis rendido. ¡A por la revancha!"]];
+function resultado(){const err=suma(S.fallos)+S.finFallos,pis=S.pistas.filter(n=>n>0).length,cri=suma(S.pistas.map(n=>Math.max(0,n-1))),
+ min=Math.max(1,Math.round(S.usado/60)),bono=Math.max(0,50-min),pts=S.oxi+bono,n=NIVELES.find(x=>pts>=x[0]),sig=NIVELES[NIVELES.indexOf(n)-1];
+ return{err,pis,cri,bono,pts,nivel:n,sig,t:Math.floor(S.usado/60)+" min "+String(Math.floor(S.usado%60)).padStart(2,"0")+" s"}}
+const datosTabla=R=>{const f=(t,v)=>`<tr><th>${t}</th><td style="text-align:right;white-space:nowrap">${v}</td></tr>`,menos=v=>v?"−"+v:"0";
+ return`<table>${f("Oxígeno al despegar","100 %")}${f("Oxígeno gastado en errores",menos(R.err*PERDIDA)+" %")}${f("Oxígeno gastado en pistas",menos(R.pis*PISTA)+" %")}${f("Oxígeno gastado en pistas críticas",menos(R.cri*CRITICA)+" %")}${S.reserva?f("Reserva de emergencia",(S.oxi-(100-R.err*PERDIDA-R.pis*PISTA-R.cri*CRITICA)>0?"+":"")+(S.oxi-(100-R.err*PERDIDA-R.pis*PISTA-R.cri*CRITICA))+" %"):""}<tr><th>Oxígeno al llegar a la Tierra</th><td style="text-align:right;white-space:nowrap"><b>${S.oxi} %</b></td></tr><tr><th>Puntos por oxígeno (1 % = 1 punto)</th><td style="text-align:right;white-space:nowrap">${S.oxi}</td></tr>${f(`Bonus de tiempo: ${R.t} (1 punto por minuto por debajo de 50)`,"+"+R.bono)}<tr><th style="font-size:1.15em">Puntuación</th><td style="text-align:right;font-size:1.15em"><b>${R.pts}</b></td></tr></table>`};
+function final(){clearInterval(tick);cabecera();const R=resultado();
+ $("#app").innerHTML=`<div class="inicio"><div><h1>Están en casa</h1><p>Los paracaídas se han abierto y la cápsula ha caído en el océano Pacífico. <b>${esc(S.equipo)}</b>, buen trabajo. El 17 de abril de 1970, Jim Lovell, Jack Swigert y Fred Haise volvieron sanos y salvos.</p>
+ <div class="logro"><div><small>VUESTRO NIVEL</small><h2 style="margin:4px 0">${R.nivel[1]}</h2>${R.nivel[2]}</div></div>
+ ${datosTabla(R)}<p style="margin-top:12px;font-size:16px">${R.sig?`Para llegar a <b>${R.sig[1]}</b> hacían falta ${R.sig[0]} puntos.`:""}</p>
+ <h3>Niveles</h3><ol reversed style="padding-left:1.4em">${NIVELES.map(x=>`<li${x===R.nivel?' style="font-weight:700"':""}>${x[1]} (${x[0]?x[0]+" puntos o más":"menos de 40 puntos"})${x===R.nivel?" ← vosotros":""}</li>`).join("")}</ol>
+ <h3>Para hablar en clase</h3><ol><li>¿Qué dato tenía otra persona y os hizo falta?</li><li>¿En qué os equivocasteis y cómo lo descubristeis?</li><li>¿Qué hicieron los astronautas que se parezca a lo vuestro?</li></ol>
+ <div class="fila"><button class="ok" id="bDip">Imprimir diploma</button><button id="bOtra">Nueva misión</button></div></div><div>${ventana(12)}</div></div>`;
+ $("#bDip").onclick=()=>imprimir(`<section class="diploma"><p>Diploma de vuelo · Apolo 13</p><h1>${R.nivel[1]}</h1><p>El equipo</p><h2>${esc(S.equipo)}</h2><p>ha traído a casa a la tripulación del Apolo 13.</p><p><i>${R.nivel[2]}</i></p><div style="max-width:560px;margin:24px auto;text-align:left">${datosTabla(R)}</div><p style="margin-top:60px">Firma: ______________________ &nbsp; Fecha: ______________</p></section>`);
+ $("#bOtra").onclick=inicio;scrollTo(0,0)}
+/* ---------- Diálogos, impresión y docente ---------- */
+function abrir(t,h,cls="",ancho=false){const d=$("#dlg");if(d.open)d.close();d.className=ancho?"ancho":"";d.innerHTML=`<div class="cab ${cls}">${t}</div><div class="cue">${h}<p style="margin:18px 0 0"><button class="ok" id="bCerrar">Cerrar</button></p></div>`;$("#bCerrar").onclick=()=>d.close();d.showModal()}
+function imprimir(h){$("#papel").innerHTML=h;print()}
+function kit(){imprimir(Object.keys(ROLES).map(k=>`<section><div class="t r-${k}">${ROLES[k]}</div><p>No enseñes esta ficha. Cuéntale al resto el dato de cada reto.</p><table>${RETOS.map((r,i)=>`<tr><th>${i+1}. ${r.t}</th><td>${r.fichas[k]}</td></tr>`).join("")}</table></section>`).join(""))}
+const tablaSol=()=>`<table><tr><th>Reto</th><th>Letra</th><th>Solución</th></tr>${RETOS.map((r,i)=>`<tr><td>${i+1}. ${r.t}</td><td>${r.letra}</td><td>${r.sol}</td></tr>`).join("")}<tr><td>Final</td><td></td><td>EL PARACAÍDAS (con o sin tilde ni espacio)</td></tr></table>`;
+const MATERIAL="Material por equipo para construir el filtro: una caja cuadrada pequeña, un tubo de cartón, cartulina, una bolsa de plástico, cinta adhesiva y tijeras. Para probarlo: un secador en modo frío y una tira de papel fino que se mueva si pasa el aire. El secador y las bolsas, siempre con supervisión.";
+function docente(){abrir("Zona docente",`<form id="fDoc"><p><label for="pin">Clave</label></p><p class="fila"><input type="text" id="pin" autocomplete="off" inputmode="numeric"><button>Entrar</button></p><p id="pinMal" aria-live="polite"></p></form>`);
+ $("#fDoc").onsubmit=e=>{e.preventDefault();if($("#pin").value.trim()===CLAVE_DOCENTE)panel();else $("#pinMal").textContent="Clave incorrecta."};$("#pin").focus()}
+function panel(){abrir("Zona docente",`<div class="fila zona"><button id="dKit">Imprimir fichas</button><button id="dSol">Imprimir soluciones</button>${S&&!S.fin?`<button id="dMas">Sumar 5 minutos</button><button id="dLibre">Quitar el límite</button>`:""}</div>
+ ${S&&!S.fin?`<p class="fila"><label for="dIr">Ir al reto</label><select id="dIr">${RETOS.map((r,i)=>`<option value="${i}" ${i===S.i?"selected":""}>${i+1}. ${r.t}</option>`).join("")}<option value="${RETOS.length}">Final</option></select><button id="dVe">Ir</button><button id="dFuera">Salir de la partida</button></p>`:""}<p id="dMsg" aria-live="polite"></p>${tablaSol()}<p style="margin-top:16px">${MATERIAL}</p>`,"",true);
+ $("#dKit").onclick=kit;$("#dSol").onclick=()=>imprimir(`<section><h2>Apolo 13: soluciones</h2>${tablaSol()}<p>${MATERIAL}</p></section>`);
+ if(S&&!S.fin){$("#dMas").onclick=()=>{if(S.min){S.resta+=300;$("#dMsg").textContent="Sumados 5 minutos."}else $("#dMsg").textContent="La partida ya no tiene límite.";guardar();cabecera()};$("#dLibre").onclick=()=>{S.min=0;guardar();cabecera();$("#dMsg").textContent="Sin límite de tiempo."};
+  $("#dVe").onclick=()=>{S.i=+$("#dIr").value;S.hecho=false;guardar();$("#dlg").close();pintar()};$("#dFuera").onclick=()=>{guardar();$("#dlg").close();inicio()}}}
+$("#bDocente").onclick=docente;$("#bSonido").onclick=()=>{sonido=!sonido;verSonido()};verSonido();inicio();
+</script>
+</body>
+</html>
