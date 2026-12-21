@@ -1,7 +1,13 @@
 # Aplicaciones de clase
 
-Juegos y actividades para el aula, publicados con GitHub Pages.
+Juegos y actividades para el aula. Se juegan directamente en el navegador, sin instalar nada.
 
-| Aplicación | Descripción |
-|---|---|
-| [Apolo 13](Apolo13/) | Escape room matemático para 6.º de Primaria. Doce retos en equipo basados en la misión real de 1970. Funciona sin instalar nada: basta con abrir `Apolo13/index.html` en un navegador. |
+## 🚀 [Jugar a Apolo 13](https://lobotic.github.io/Aplicaciones-Clase/Apolo13/)
+
+Escape room matemático para 6.º de Primaria. Doce retos en equipo basados en la misión real de 1970.
+
+**Enlace directo:** https://lobotic.github.io/Aplicaciones-Clase/Apolo13/
+
+---
+
+Todas las aplicaciones: https://lobotic.github.io/Aplicaciones-Clase/
